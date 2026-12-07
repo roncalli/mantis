@@ -148,6 +148,31 @@ O script guarda os 14 últimos backups. Copie a pasta `backups/` para fora da VP
 
 ---
 
+### Desempenho e limites
+
+O `.env` controla quanto da VPS o Mantis pode usar. Os valores padrão pensam numa VPS de 4 vCPU e 8 GB que também roda outros sistemas:
+
+| Variável | Padrão | O que faz |
+|---|---|---|
+| `APACHE_MAX_WORKERS` | 60 | requisições atendidas ao mesmo tempo |
+| `DB_BUFFER_POOL` | 512M | cache do MariaDB; suba para 1G quando a base passar de dezenas de milhares de casos |
+| `MANTIS_CPUS` / `MANTIS_MEM` | 3 / 2g | limite do container do Mantis (só `prod.yml` e `proxy.yml`) |
+| `DB_CPUS` / `DB_MEM` | 2 / 1g | limite do container do banco (só `prod.yml` e `proxy.yml`) |
+
+Swap na VPS (evita que o Linux mate o banco num pico de memória):
+
+```bash
+sudo ./scripts/criar-swap.sh        # 2G; ou: sudo ./scripts/criar-swap.sh 4G
+```
+
+Teste de carga (só leitura, ~2,5 min com o Mantis no limite de CPU; rode fora do horário de uso):
+
+```bash
+./scripts/teste-carga.sh USUARIO
+```
+
+No fim, o script mostra quantas páginas por segundo o servidor aguenta e estima quantos usuários ativos ele suporta ao mesmo tempo.
+
 ## 3. Atualizar o MantisBT no futuro
 
 1. Faça um backup com `./scripts/backup.sh`.

@@ -100,6 +100,17 @@ elif [ -d "$ADMIN_DIR" ]; then
   mv "$ADMIN_DIR" "$ADMIN_PARKED"
 fi
 
+# Apache prefork: limita processos simultâneos (cada um atende 1 requisição).
+# O padrão da imagem (150) pode tomar CPU/RAM de outros sistemas da VPS.
+: "${APACHE_MAX_WORKERS:=60}"
+APACHE_MAX_WORKERS=$(printf '%d' "$APACHE_MAX_WORKERS")
+printf '%s\n' \
+  '<IfModule mpm_prefork_module>' \
+  "    ServerLimit            $APACHE_MAX_WORKERS" \
+  "    MaxRequestWorkers      $APACHE_MAX_WORKERS" \
+  '    MaxConnectionsPerChild 1000' \
+  '</IfModule>' > /etc/apache2/conf-enabled/zz-mpm-limits.conf
+
 # Garante permissão de escrita nos anexos (volume)
 chown www-data:www-data /var/www/uploads
 

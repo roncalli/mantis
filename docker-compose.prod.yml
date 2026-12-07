@@ -4,8 +4,15 @@
 services:
   mantis:
     ports: !reset []
+    # Limites para não disputar a VPS com outros sistemas (ajuste no .env)
+    cpus: ${MANTIS_CPUS:-3}
+    mem_limit: ${MANTIS_MEM:-2g}
     environment:
       MANTIS_BASE_URL: https://${DOMAIN:?defina DOMAIN no .env}
+
+  db:
+    cpus: ${DB_CPUS:-2}
+    mem_limit: ${DB_MEM:-1g}
 
   caddy:
     image: caddy:2

@@ -16,6 +16,8 @@ services:
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
+      # Cache do InnoDB: aumente quando a base crescer (ex.: 1G com dezenas de milhares de casos)
+      - --innodb-buffer-pool-size=${DB_BUFFER_POOL:-512M}
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
