@@ -9,3 +9,8 @@
 	}
 	reverse_proxy mantis:80
 }
+
+# www.dominio -> dominio (precisa do registro DNS do www apontando para a VPS)
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
