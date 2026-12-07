@@ -19,7 +19,8 @@ RUN set -eux; \
     apt-mark auto '.*' > /dev/null; \
     apt-mark manual $savedAptMark unzip; \
     find /usr/local/lib/php/extensions -name '*.so' -exec ldd {} + \
-      | awk '/=>/ { print $3 }' | sort -u | xargs -r dpkg-query --search 2>/dev/null \
+      | awk '/=>/ { so = $(NF-1); if (index(so, "/usr/local/") == 1) { next }; gsub("^/(usr/)?", "", so); printf "*%s\n", so }' \
+      | sort -u | xargs -r dpkg-query --search \
       | cut -d: -f1 | sort -u | xargs -r apt-mark manual; \
     apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false; \
     rm -rf /var/lib/apt/lists/*
