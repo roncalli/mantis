@@ -1,0 +1,17 @@
+# Bloco para colar no Caddyfile de um Caddy JÁ EXISTENTE na VPS
+# (usado com docker-compose.proxy.yml). Troque o domínio se for outro.
+mantiseducacao.com.br {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	request_body {
+		max_size 25MB
+	}
+	reverse_proxy mantis-app:80
+}
+
+www.mantiseducacao.com.br {
+	redir https://mantiseducacao.com.br{uri} permanent
+}

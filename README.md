@@ -102,6 +102,20 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 
 Com isso, `/admin` passa a responder 403.
 
+### VPS que já tem outro proxy nas portas 80/443
+
+Se outro projeto da VPS já roda um Caddy/Nginx nas portas 80/443, use `docker-compose.proxy.yml` no lugar do `docker-compose.prod.yml`. Assim o Mantis não sobe um Caddy próprio.
+
+1. Descubra a rede Docker do proxy existente e coloque o nome em `PROXY_NETWORK` no `.env`:
+   ```bash
+   docker inspect NOME_DO_CONTAINER_DO_PROXY --format '{{json .NetworkSettings.Networks}}'
+   ```
+2. Suba o Mantis:
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.proxy.yml up -d --build
+   ```
+3. Cole o conteúdo de `caddy/site-proxy-externo.caddy` no Caddyfile do proxy existente e recarregue-o (`caddy reload`). O proxy encontra o Mantis pelo nome `mantis-app`.
+
 ### Levar os dados que você criou no teste local
 
 No ambiente local:

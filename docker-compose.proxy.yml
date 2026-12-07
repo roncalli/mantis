@@ -1,0 +1,21 @@
+# Alternativa ao docker-compose.prod.yml para quando a VPS JÁ TEM um proxy
+# (Caddy/Nginx de outro projeto) ocupando as portas 80/443.
+# O Mantis não publica portas: ele entra na rede Docker do proxy existente,
+# que o encontra pelo nome "mantis-app".
+#   docker compose -f docker-compose.yml -f docker-compose.proxy.yml up -d --build
+# No proxy existente, adicione o bloco de caddy/site-proxy-externo.caddy.
+services:
+  mantis:
+    ports: !reset []
+    environment:
+      MANTIS_BASE_URL: https://${DOMAIN:?defina DOMAIN no .env}
+    networks:
+      default:
+      proxy:
+        aliases:
+          - mantis-app
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:?defina PROXY_NETWORK no .env (rede Docker do proxy existente)}
