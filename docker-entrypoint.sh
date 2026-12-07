@@ -86,10 +86,18 @@ chown www-data:www-data "$CFG"
 chmod 640 "$CFG"
 
 # Pasta /admin: necessária para instalar/atualizar o banco. Desative em produção.
+# Desativada, ela sai do web root (o Mantis deixa de mostrar o aviso
+# "Diretório Admin deve ser removido"); ativada, volta para o lugar.
+ADMIN_DIR=/var/www/html/admin
+ADMIN_PARKED=/var/www/admin.disabled
 if [ "$MANTIS_ENABLE_ADMIN" = "true" ]; then
-  rm -f /var/www/html/admin/.htaccess
-else
-  printf 'Require all denied\n' > /var/www/html/admin/.htaccess
+  if [ ! -d "$ADMIN_DIR" ] && [ -d "$ADMIN_PARKED" ]; then
+    mv "$ADMIN_PARKED" "$ADMIN_DIR"
+  fi
+  rm -f "$ADMIN_DIR/.htaccess"
+elif [ -d "$ADMIN_DIR" ]; then
+  rm -rf "$ADMIN_PARKED"
+  mv "$ADMIN_DIR" "$ADMIN_PARKED"
 fi
 
 # Garante permissão de escrita nos anexos (volume)

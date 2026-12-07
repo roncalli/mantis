@@ -100,7 +100,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 ```
 
-Com isso, `/admin` passa a responder 403.
+Com isso, a pasta `/admin` sai do site: o endereço responde 404 e o aviso "Diretório Admin deve ser removido" some da tela de login.
 
 ### VPS que já tem outro proxy nas portas 80/443
 
