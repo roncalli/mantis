@@ -1,0 +1,45 @@
+# Base: serve para o ambiente local e para a VPS.
+#  Local:  docker compose up -d --build                    -> http://localhost:8080
+#  VPS:    docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+name: mantis
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${MANTIS_DB_NAME:-mantis}
+      MARIADB_USER: ${MANTIS_DB_USER:-mantis}
+      MARIADB_PASSWORD: ${MANTIS_DB_PASSWORD:?defina no .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?defina no .env}
+      TZ: ${TZ:-America/Sao_Paulo}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mantis:
+    build: .
+    image: mantisbt-local:2.29.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      MANTIS_DB_HOST: db
+    volumes:
+      - uploads:/var/www/uploads
+      - ./config/config_local.php:/var/www/html/config/config_local.php:ro
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+
+volumes:
+  db_data:
+  uploads:

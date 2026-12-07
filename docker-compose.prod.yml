@@ -1,0 +1,28 @@
+# Override para a VPS: Caddy na frente com HTTPS automático (Let's Encrypt).
+# O Mantis deixa de expor a porta 8080; só o Caddy publica 80/443.
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+services:
+  mantis:
+    ports: !reset []
+    environment:
+      MANTIS_BASE_URL: https://${DOMAIN:?defina DOMAIN no .env}
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - mantis
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,17 @@
+# Extra para testes locais: Mailpit captura os e-mails do Mantis.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+#   Mantis:  http://localhost:8080      E-mails: http://localhost:${MAILPIT_PORT:-8025}
+services:
+  mantis:
+    environment:
+      MANTIS_SMTP_HOST: mailpit
+      MANTIS_SMTP_PORT: "1025"
+      MANTIS_SMTP_USER: ""
+      MANTIS_SMTP_PASSWORD: ""
+      MANTIS_SMTP_SECURE: ""
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
